@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.willykez.fxetcher.data.BotRate
 import com.willykez.fxetcher.data.AccentTheme
-import com.willykez.fxetcher.data.NavBarStyle
 import com.willykez.fxetcher.data.CurrencyMeta
 import com.willykez.fxetcher.data.HomeSort
 import com.willykez.fxetcher.data.PriceAlert
@@ -42,8 +41,7 @@ data class UiSettings(
     val homeSort: HomeSort = HomeSort.DEFAULT,
     val highContrast: Boolean = false,
     val accentTheme: AccentTheme = AccentTheme.GOLD,
-    val amoledMode: Boolean = false,
-    val navBarStyle: NavBarStyle = NavBarStyle.CLASSIC
+    val amoledMode: Boolean = false
 )
 
 data class SnackbarRequest(
@@ -116,7 +114,7 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<UiSettings> = combine<Any?, UiSettings>(
         prefs.autoRefreshFlow, prefs.refreshIntervalFlow, prefs.notifyUpdatesFlow,
         prefs.themeModeFlow, prefs.dynamicColorFlow, prefs.compactModeFlow, prefs.homeSortFlow,
-        prefs.highContrastFlow, prefs.accentThemeFlow, prefs.amoledModeFlow, prefs.navBarStyleFlow
+        prefs.highContrastFlow, prefs.accentThemeFlow, prefs.amoledModeFlow
     ) { values ->
         UiSettings(
             autoRefresh = values[0] as Boolean,
@@ -128,8 +126,7 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
             homeSort = values[6] as HomeSort,
             highContrast = values[7] as Boolean,
             accentTheme = values[8] as AccentTheme,
-            amoledMode = values[9] as Boolean,
-            navBarStyle = values[10] as NavBarStyle
+            amoledMode = values[9] as Boolean
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiSettings())
 
@@ -228,13 +225,22 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun checkAlerts() {
-        alerts.value.forEachIndexed { _, alert ->
+        alerts.value.forEachIndexed { index, alert ->
+            if (!alert.enabled) return@forEachIndexed
             val cur = _rates.value[alert.currency] ?: return@forEachIndexed
             val hit = (alert.condition == 0 && cur >= alert.target) || (alert.condition == 1 && cur <= alert.target)
             if (hit) {
                 NotificationHelper.postPriceAlert(getApplication(), alert.currency, alert.condition, alert.target, cur)
+                // Auto-disable so the same crossed threshold doesn't re-notify
+                // on every subsequent refresh — re-arm manually from the Alerts screen.
+                viewModelScope.launch { prefs.updateAlert(index, alert.copy(enabled = false)) }
             }
         }
+    }
+
+    fun setAlertEnabled(index: Int, enabled: Boolean) = viewModelScope.launch {
+        val alert = alerts.value.getOrNull(index) ?: return@launch
+        prefs.updateAlert(index, alert.copy(enabled = enabled))
     }
 
     fun convert(amount: Double, from: String, to: String): Double {
@@ -343,7 +349,6 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
     fun setHighContrast(enabled: Boolean) = viewModelScope.launch { prefs.setHighContrast(enabled) }
     fun setAccentTheme(theme: AccentTheme) = viewModelScope.launch { prefs.setAccentTheme(theme) }
     fun setAmoledMode(enabled: Boolean) = viewModelScope.launch { prefs.setAmoledMode(enabled) }
-    fun setNavBarStyle(style: NavBarStyle) = viewModelScope.launch { prefs.setNavBarStyle(style) }
     fun setPinnedPair(from: String, to: String) = viewModelScope.launch {
         prefs.setPinnedPair(from, to)
         snack("📌 Pinned: $from → $to")

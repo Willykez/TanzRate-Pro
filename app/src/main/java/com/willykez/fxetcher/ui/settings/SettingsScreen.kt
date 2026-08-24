@@ -182,14 +182,6 @@ fun SettingsScreen(vm: FxViewModel) {
 
         item {
             SectionCard {
-                SectionHeader("🧭", strings.navStyleTitle, strings.navStyleSubtitle, Purple)
-                Spacer(Modifier.height(14.dp))
-                NavStyleRow(selected = settings.navBarStyle, strings = strings) { vm.setNavBarStyle(it) }
-            }
-        }
-
-        item {
-            SectionCard {
                 SectionHeader("🧩", strings.widgetConfigTitle, strings.widgetConfigSubtitle, Teal)
                 Spacer(Modifier.height(14.dp))
                 WidgetCurrencyPicker(vm = vm, strings = strings)
@@ -433,44 +425,6 @@ private fun AccentThemeRow(
                     label,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isSel) color else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NavStyleRow(
-    selected: com.willykez.fxetcher.data.NavBarStyle,
-    strings: com.willykez.fxetcher.ui.strings.Strings,
-    onSelect: (com.willykez.fxetcher.data.NavBarStyle) -> Unit
-) {
-    val options = listOf(
-        com.willykez.fxetcher.data.NavBarStyle.CLASSIC to strings.navStyleClassic,
-        com.willykez.fxetcher.data.NavBarStyle.LIQUID_GLASS to strings.navStyleLiquidGlass
-    )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        options.forEach { (style, label) ->
-            val isSel = selected == style
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isSel) Blue.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onSelect(style) }
-                    .padding(vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    if (style == com.willykez.fxetcher.data.NavBarStyle.CLASSIC) "▭" else "◜◝",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isSel) Blue else MaterialTheme.colorScheme.onSurface,
                     fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
                 )
             }

@@ -50,6 +50,8 @@ import java.text.DecimalFormat
 fun AnalyticsScreen(vm: FxViewModel) {
     val strings = LocalStrings.current
     val history by vm.rateHistory.collectAsState()
+    val fmt2 = remember { DecimalFormat("#,##0.00") }
+    val fmt1 = remember { DecimalFormat("#,##0.0") }
 
     var selected by remember { mutableStateOf("USD") }
     var compareWith by remember { mutableStateOf<String?>(null) }
@@ -110,12 +112,12 @@ fun AnalyticsScreen(vm: FxViewModel) {
                     val color = if (up) Green else Red
 
                     Text(
-                        "${DecimalFormat("#,##0.00").format(last)} TZS",
+                        "${fmt2.format(last)} TZS",
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "${if (up) "▲" else "▼"} ${DecimalFormat("#,##0.00").format(kotlin.math.abs(changePct))}% ${strings.statChange.lowercase()}",
+                        "${if (up) "▲" else "▼"} ${fmt2.format(kotlin.math.abs(changePct))}% ${strings.statChange.lowercase()}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = color
                     )
@@ -151,10 +153,10 @@ fun AnalyticsScreen(vm: FxViewModel) {
                     val low = values.min()
                     val avg = values.average()
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StatBlock(strings.statHigh, DecimalFormat("#,##0.0").format(high), Green)
-                        StatBlock(strings.statLow, DecimalFormat("#,##0.0").format(low), Red)
-                        StatBlock(strings.statAvg, DecimalFormat("#,##0.0").format(avg), Blue)
-                        StatBlock(strings.statChange, "${if (up) "+" else ""}${DecimalFormat("#,##0.0").format(changePct)}%", color)
+                        StatBlock(strings.statHigh, fmt1.format(high), Green)
+                        StatBlock(strings.statLow, fmt1.format(low), Red)
+                        StatBlock(strings.statAvg, fmt1.format(avg), Blue)
+                        StatBlock(strings.statChange, "${if (up) "+" else ""}${fmt1.format(changePct)}%", color)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -208,6 +210,7 @@ private fun TopMoversCard(
     trackedCodes: List<String>
 ) {
     SectionCard {
+        val fmt2 = remember { DecimalFormat("#,##0.00") }
         SectionHeader("🔥", strings.topMoversTitle, strings.topMoversSubtitle, Gold)
         Spacer(Modifier.height(10.dp))
         HorizontalDivider()
@@ -239,7 +242,7 @@ private fun TopMoversCard(
                     ) {
                         Text("${currency.flag}  ${currency.name}", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "${if (up) "▲" else "▼"} ${DecimalFormat("#,##0.00").format(kotlin.math.abs(pct))}%",
+                            "${if (up) "▲" else "▼"} ${fmt2.format(kotlin.math.abs(pct))}%",
                             style = MaterialTheme.typography.titleSmall,
                             color = color,
                             fontWeight = FontWeight.Bold
@@ -257,6 +260,8 @@ private fun PortfolioCard(vm: FxViewModel) {
     val holdings by vm.portfolio.collectAsState()
     val rates by vm.rates.collectAsState()
     var showAdd by remember { mutableStateOf(false) }
+    val fmt2 = remember { DecimalFormat("#,##0.00") }
+    val fmt4 = remember { DecimalFormat("#,##0.####") }
 
     SectionCard {
         SectionHeader("💼", strings.portfolioTitle, strings.portfolioSubtitle, Blue)
@@ -266,7 +271,7 @@ private fun PortfolioCard(vm: FxViewModel) {
             val total = holdings.sumOf { h -> (rates[h.currency] ?: 0.0) * h.amount }
             Text(strings.portfolioTotal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                "${DecimalFormat("#,##0.00").format(total)} TZS",
+                "${fmt2.format(total)} TZS",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = Blue
@@ -285,11 +290,11 @@ private fun PortfolioCard(vm: FxViewModel) {
                             Text(currency.flag, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.width(10.dp))
                             Column {
-                                Text("${DecimalFormat("#,##0.####").format(h.amount)} ${h.currency}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("${fmt4.format(h.amount)} ${h.currency}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 if (gainPct != null) {
                                     val up = gainPct >= 0
                                     Text(
-                                        "${if (up) "▲" else "▼"} ${DecimalFormat("#,##0.00").format(kotlin.math.abs(gainPct))}% ${strings.portfolioGain}",
+                                        "${if (up) "▲" else "▼"} ${fmt2.format(kotlin.math.abs(gainPct))}% ${strings.portfolioGain}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (up) Green else Red
                                     )
@@ -298,7 +303,7 @@ private fun PortfolioCard(vm: FxViewModel) {
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                value?.let { "${DecimalFormat("#,##0.00").format(it)} TZS" } ?: "—",
+                                value?.let { "${fmt2.format(it)} TZS" } ?: "—",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -344,6 +349,7 @@ private fun AddHoldingSheet(
     val sheetState = androidx.compose.material3.rememberModalBottomSheetState()
     var code by remember { mutableStateOf("USD") }
     var amountText by remember { mutableStateOf("") }
+    val fmt2 = remember { DecimalFormat("#,##0.00") }
 
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
@@ -360,7 +366,7 @@ private fun AddHoldingSheet(
             )
             rates[code]?.let {
                 Spacer(Modifier.height(4.dp))
-                Text("1 $code = ${DecimalFormat("#,##0.00").format(it)} TZS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("1 $code = ${fmt2.format(it)} TZS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(20.dp))
             androidx.compose.material3.Button(

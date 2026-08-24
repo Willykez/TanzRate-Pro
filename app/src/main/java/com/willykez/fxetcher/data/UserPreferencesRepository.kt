@@ -46,7 +46,6 @@ class UserPreferencesRepository(private val context: Context) {
         val WIDGET_CURRENCIES = stringPreferencesKey("widget_currencies")
         val ACCENT_THEME = stringPreferencesKey("accent_theme")
         val AMOLED_MODE = booleanPreferencesKey("amoled_mode")
-        val NAV_BAR_STYLE = stringPreferencesKey("nav_bar_style")
     }
 
     companion object {
@@ -92,9 +91,6 @@ class UserPreferencesRepository(private val context: Context) {
         runCatching { AccentTheme.valueOf(it[Keys.ACCENT_THEME] ?: "GOLD") }.getOrDefault(AccentTheme.GOLD)
     }
     val amoledModeFlow: Flow<Boolean> = context.dataStore.data.map { it[Keys.AMOLED_MODE] ?: false }
-    val navBarStyleFlow: Flow<NavBarStyle> = context.dataStore.data.map {
-        runCatching { NavBarStyle.valueOf(it[Keys.NAV_BAR_STYLE] ?: "CLASSIC") }.getOrDefault(NavBarStyle.CLASSIC)
-    }
 
     suspend fun saveRates(rates: Map<String, Double>, previous: Map<String, Double>) {
         context.dataStore.edit {
@@ -167,6 +163,11 @@ class UserPreferencesRepository(private val context: Context) {
         list.add(at, alert)
         prefs[Keys.ALERTS] = list.toAlertJson()
     }
+    suspend fun updateAlert(index: Int, alert: PriceAlert) = context.dataStore.edit { prefs ->
+        val list = parseAlerts(prefs[Keys.ALERTS] ?: "[]").toMutableList()
+        if (index in list.indices) list[index] = alert
+        prefs[Keys.ALERTS] = list.toAlertJson()
+    }
     suspend fun clearAlerts() = context.dataStore.edit { it[Keys.ALERTS] = "[]" }
 
     suspend fun toggleWatchlist(code: String) = context.dataStore.edit { prefs ->
@@ -199,7 +200,6 @@ class UserPreferencesRepository(private val context: Context) {
     }
     suspend fun setAccentTheme(theme: AccentTheme) = context.dataStore.edit { it[Keys.ACCENT_THEME] = theme.name }
     suspend fun setAmoledMode(enabled: Boolean) = context.dataStore.edit { it[Keys.AMOLED_MODE] = enabled }
-    suspend fun setNavBarStyle(style: NavBarStyle) = context.dataStore.edit { it[Keys.NAV_BAR_STYLE] = style.name }
 
     suspend fun resetAll() = context.dataStore.edit { it.clear() }
 
@@ -231,7 +231,6 @@ class UserPreferencesRepository(private val context: Context) {
         obj.put("high_contrast", snapshot[Keys.HIGH_CONTRAST] ?: false)
         obj.put("accent_theme", snapshot[Keys.ACCENT_THEME] ?: "GOLD")
         obj.put("amoled_mode", snapshot[Keys.AMOLED_MODE] ?: false)
-        obj.put("nav_bar_style", snapshot[Keys.NAV_BAR_STYLE] ?: "CLASSIC")
         return obj.toString(2)
     }
 
@@ -259,7 +258,6 @@ class UserPreferencesRepository(private val context: Context) {
             if (obj.has("high_contrast")) p[Keys.HIGH_CONTRAST] = obj.getBoolean("high_contrast")
             if (obj.has("accent_theme")) p[Keys.ACCENT_THEME] = obj.getString("accent_theme")
             if (obj.has("amoled_mode")) p[Keys.AMOLED_MODE] = obj.getBoolean("amoled_mode")
-            if (obj.has("nav_bar_style")) p[Keys.NAV_BAR_STYLE] = obj.getString("nav_bar_style")
         }
         true
     }.getOrDefault(false)

@@ -48,7 +48,7 @@ data class Strings(
     val majorTitle: String, val majorSubtitle: String,
     val alertsTitle: String, val alertsSubtitle: String, val addAlert: String, val noAlerts: String,
     val newAlertTitle: String, val newAlertSubtitle: String, val risesAbove: String, val fallsBelow: String,
-    val createAlert: String,
+    val createAlert: String, val alertTriggered: String,
 
     // Calc
     val keypad: String, val split: String, val splitTitle: String, val splitSubtitle: String,
@@ -103,11 +103,7 @@ data class Strings(
     val accentThemeTitle: String, val accentThemeSubtitle: String,
     val accentGold: String, val accentOcean: String, val accentEmerald: String, val accentSunset: String,
     val amoledTitle: String, val amoledSubtitle: String,
-    val compareWith: String, val compareNone: String,
-
-    // Nav bar style (new)
-    val navStyleTitle: String, val navStyleSubtitle: String,
-    val navStyleClassic: String, val navStyleLiquidGlass: String
+    val compareWith: String, val compareNone: String
 )
 
 val EnglishStrings = Strings(
@@ -137,6 +133,7 @@ val EnglishStrings = Strings(
     addAlert = "Add New Alert", noAlerts = "No alerts yet. Tap Add New Alert.",
     newAlertTitle = "New Price Alert", newAlertSubtitle = "Notify me when a rate crosses my target",
     risesAbove = "Rises above", fallsBelow = "Falls below", createAlert = "Create Alert",
+    alertTriggered = "Triggered — toggle to re-arm",
 
     keypad = "Keypad", split = "Split", splitTitle = "Split Calculator",
     splitSubtitle = "Divide a TZS amount evenly across currencies",
@@ -189,10 +186,7 @@ val EnglishStrings = Strings(
     accentThemeTitle = "Accent Theme", accentThemeSubtitle = "Choose a color palette (applies when Dynamic Color is off)",
     accentGold = "Gold", accentOcean = "Ocean", accentEmerald = "Emerald", accentSunset = "Sunset",
     amoledTitle = "True-Black AMOLED", amoledSubtitle = "Pure black background in dark mode to save battery",
-    compareWith = "Compare with", compareNone = "None",
-
-    navStyleTitle = "Navigation Bar Style", navStyleSubtitle = "Choose how the bottom navigation looks",
-    navStyleClassic = "Classic", navStyleLiquidGlass = "Liquid Glass"
+    compareWith = "Compare with", compareNone = "None"
 )
 
 val SwahiliStrings = Strings(
@@ -222,6 +216,7 @@ val SwahiliStrings = Strings(
     addAlert = "Ongeza Arifa Mpya", noAlerts = "Hakuna arifa bado. Gusa Ongeza Arifa Mpya.",
     newAlertTitle = "Arifa Mpya ya Bei", newAlertSubtitle = "Nijulishe kiwango kinapofikia lengo langu",
     risesAbove = "Kinapopanda juu ya", fallsBelow = "Kinaposhuka chini ya", createAlert = "Unda Arifa",
+    alertTriggered = "Imeshafyatuka — geuza kuiwasha upya",
 
     keypad = "Kibodi", split = "Gawanya", splitTitle = "Kikokotoo cha Kugawanya",
     splitSubtitle = "Gawanya kiasi cha TZS sawasawa kati ya sarafu",
@@ -274,10 +269,7 @@ val SwahiliStrings = Strings(
     accentThemeTitle = "Mandhari ya Rangi", accentThemeSubtitle = "Chagua rangi (hutumika Rangi Zinazobadilika zikiwa zimezimwa)",
     accentGold = "Dhahabu", accentOcean = "Bahari", accentEmerald = "Zumaridi", accentSunset = "Machweo",
     amoledTitle = "Weusi Kamili AMOLED", amoledSubtitle = "Mandharinyuma meusi kabisa katika hali ya giza kuokoa betri",
-    compareWith = "Linganisha na", compareNone = "Hakuna",
-
-    navStyleTitle = "Mtindo wa Menyu ya Chini", navStyleSubtitle = "Chagua jinsi menyu ya chini inavyoonekana",
-    navStyleClassic = "Kawaida", navStyleLiquidGlass = "Kioo Kioevu"
+    compareWith = "Linganisha na", compareNone = "Hakuna"
 )
 
 val LocalStrings = staticCompositionLocalOf { EnglishStrings }

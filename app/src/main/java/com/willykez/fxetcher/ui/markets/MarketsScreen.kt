@@ -130,7 +130,7 @@ fun MarketsScreen(vm: FxViewModel) {
             }
         }
         item {
-            AlertsCard(alerts = alerts, rates = rates, fmt = vm.fmtTzs::format, onAdd = { showAddAlert = true }, onDelete = { vm.deleteAlert(it) })
+            AlertsCard(alerts = alerts, rates = rates, fmt = vm.fmtTzs::format, onAdd = { showAddAlert = true }, onDelete = { vm.deleteAlert(it) }, onToggleEnabled = { i, enabled -> vm.setAlertEnabled(i, enabled) })
         }
         item { Spacer(Modifier.height(8.dp)) }
     }
@@ -304,7 +304,8 @@ private fun AlertsCard(
     rates: Map<String, Double>,
     fmt: (Double) -> String,
     onAdd: () -> Unit,
-    onDelete: (Int) -> Unit
+    onDelete: (Int) -> Unit,
+    onToggleEnabled: (Int, Boolean) -> Unit
 ) {
     SectionCard {
         val strings = LocalStrings.current
@@ -338,14 +339,15 @@ private fun AlertsCard(
                             Modifier
                                 .width(4.dp).height(40.dp)
                                 .clip(RoundedCornerShape(2.dp))
-                                .background(if (up) Green else Red)
+                                .background(if (!alert.enabled) MaterialTheme.colorScheme.onSurfaceVariant else if (up) Green else Red)
                         )
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             val strings = LocalStrings.current
                             Text(
                                 "${CurrencyMeta.of(alert.currency).flag}  ${alert.currency}  ${if (up) "▲ ${strings.risesAbove.lowercase()}" else "▼ ${strings.fallsBelow.lowercase()}"}",
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (alert.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text("${strings.target}: ${fmt(alert.target)} TZS", style = MaterialTheme.typography.labelSmall, color = Gold)
                             if (cur != null) {
@@ -356,7 +358,18 @@ private fun AlertsCard(
                                     color = if (cur >= alert.target) Green else Red
                                 )
                             }
+                            if (!alert.enabled) {
+                                Text(
+                                    strings.alertTriggered,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
+                        androidx.compose.material3.Switch(
+                            checked = alert.enabled,
+                            onCheckedChange = { onToggleEnabled(i, it) }
+                        )
                         IconButton(onClick = { onDelete(i) }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Red)
                         }
