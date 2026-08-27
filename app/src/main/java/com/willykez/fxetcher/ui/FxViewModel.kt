@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.willykez.fxetcher.data.BotRate
 import com.willykez.fxetcher.data.AccentTheme
 import com.willykez.fxetcher.data.CurrencyMeta
-import com.willykez.fxetcher.data.HomeSort
 import com.willykez.fxetcher.data.PriceAlert
 import com.willykez.fxetcher.data.PortfolioHolding
 import com.willykez.fxetcher.data.RatePoint
@@ -38,7 +37,6 @@ data class UiSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val compactMode: Boolean = false,
-    val homeSort: HomeSort = HomeSort.DEFAULT,
     val highContrast: Boolean = false,
     val accentTheme: AccentTheme = AccentTheme.GOLD,
     val amoledMode: Boolean = false
@@ -113,7 +111,7 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings: StateFlow<UiSettings> = combine<Any?, UiSettings>(
         prefs.autoRefreshFlow, prefs.refreshIntervalFlow, prefs.notifyUpdatesFlow,
-        prefs.themeModeFlow, prefs.dynamicColorFlow, prefs.compactModeFlow, prefs.homeSortFlow,
+        prefs.themeModeFlow, prefs.dynamicColorFlow, prefs.compactModeFlow,
         prefs.highContrastFlow, prefs.accentThemeFlow, prefs.amoledModeFlow
     ) { values ->
         UiSettings(
@@ -123,10 +121,9 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
             themeMode = values[3] as ThemeMode,
             dynamicColor = values[4] as Boolean,
             compactMode = values[5] as Boolean,
-            homeSort = values[6] as HomeSort,
-            highContrast = values[7] as Boolean,
-            accentTheme = values[8] as AccentTheme,
-            amoledMode = values[9] as Boolean
+            highContrast = values[6] as Boolean,
+            accentTheme = values[7] as AccentTheme,
+            amoledMode = values[8] as Boolean
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiSettings())
 
@@ -345,7 +342,6 @@ class FxViewModel(app: Application) : AndroidViewModel(app) {
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { prefs.setThemeMode(mode) }
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { prefs.setDynamicColor(enabled) }
     fun setCompactMode(enabled: Boolean) = viewModelScope.launch { prefs.setCompactMode(enabled) }
-    fun setHomeSort(sort: HomeSort) = viewModelScope.launch { prefs.setHomeSort(sort) }
     fun setHighContrast(enabled: Boolean) = viewModelScope.launch { prefs.setHighContrast(enabled) }
     fun setAccentTheme(theme: AccentTheme) = viewModelScope.launch { prefs.setAccentTheme(theme) }
     fun setAmoledMode(enabled: Boolean) = viewModelScope.launch { prefs.setAmoledMode(enabled) }

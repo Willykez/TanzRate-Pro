@@ -73,6 +73,7 @@ fun HomeScreen(vm: FxViewModel) {
     val botRates by vm.botRates.collectAsState()
     val botStatus by vm.botStatus.collectAsState()
     val watchlist by vm.watchlist.collectAsState()
+    val settings by vm.settings.collectAsState()
     val context = LocalContext.current
 
     var quickConvertCode by remember { mutableStateOf<String?>(null) }
@@ -102,7 +103,7 @@ fun HomeScreen(vm: FxViewModel) {
             item {
                 LiveRatesCard(
                     rates = rates, prevRates = prevRates, history = rateHistory,
-                    watchlist = watchlist, fmt = vm.fmtTzs::format,
+                    watchlist = watchlist, fmt = vm.fmtTzs::format, compact = settings.compactMode,
                     onRowClick = { quickConvertCode = it },
                     onFavorite = { vm.toggleWatchlist(it) },
                     onShare = {
@@ -117,7 +118,7 @@ fun HomeScreen(vm: FxViewModel) {
             item {
                 EastAfricaCard(
                     rates = rates, prevRates = prevRates, fmt = vm.fmtTzs::format, fmtSmall = vm.fmtSmall::format,
-                    watchlist = watchlist,
+                    watchlist = watchlist, compact = settings.compactMode,
                     onRowClick = { quickConvertCode = it },
                     onFavorite = { vm.toggleWatchlist(it) }
                 )
@@ -224,6 +225,7 @@ private fun LiveRatesCard(
     history: Map<String, List<com.willykez.fxetcher.data.RatePoint>>,
     watchlist: List<String>,
     fmt: (Double) -> String,
+    compact: Boolean,
     onRowClick: (String) -> Unit,
     onFavorite: (String) -> Unit,
     onShare: () -> Unit
@@ -243,7 +245,7 @@ private fun LiveRatesCard(
         Spacer(Modifier.height(14.dp))
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
             CurrencyMeta.LIVE_TOP.forEachIndexed { i, code ->
                 val r = rates[code]
                 val ov = prevRates[code]
@@ -258,6 +260,7 @@ private fun LiveRatesCard(
                     accent = accentFor(i),
                     isFavorite = watchlist.contains(code),
                     sparkline = history[code]?.map { it.value } ?: emptyList(),
+                    compact = compact,
                     onClick = { onRowClick(code) },
                     onLongClick = { onFavorite(code) },
                     onFavoriteClick = { onFavorite(code) }
@@ -274,6 +277,7 @@ private fun EastAfricaCard(
     fmt: (Double) -> String,
     fmtSmall: (Double) -> String,
     watchlist: List<String>,
+    compact: Boolean,
     onRowClick: (String) -> Unit,
     onFavorite: (String) -> Unit
 ) {
@@ -283,7 +287,7 @@ private fun EastAfricaCard(
         Spacer(Modifier.height(14.dp))
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
             CurrencyMeta.EAST_AFRICA.forEachIndexed { i, code ->
                 val r = rates[code]
                 val ov = prevRates[code]
@@ -298,6 +302,7 @@ private fun EastAfricaCard(
                     changePct = pct,
                     accent = accentFor(i + 2),
                     isFavorite = watchlist.contains(code),
+                    compact = compact,
                     onClick = { onRowClick(code) },
                     onLongClick = { onFavorite(code) },
                     onFavoriteClick = { onFavorite(code) }

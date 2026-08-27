@@ -38,7 +38,6 @@ class UserPreferencesRepository(private val context: Context) {
         val PINNED_FROM = stringPreferencesKey("pinned_from")
         val PINNED_TO = stringPreferencesKey("pinned_to")
         val BOT_RATES = stringPreferencesKey("bot_rates_cache")
-        val HOME_SORT = stringPreferencesKey("home_sort_mode")
         val LANGUAGE = stringPreferencesKey("app_language")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
@@ -77,9 +76,6 @@ class UserPreferencesRepository(private val context: Context) {
     val pinnedFromFlow: Flow<String> = context.dataStore.data.map { it[Keys.PINNED_FROM] ?: "USD" }
     val pinnedToFlow: Flow<String> = context.dataStore.data.map { it[Keys.PINNED_TO] ?: "TZS" }
     val botRatesFlow: Flow<List<BotRate>> = context.dataStore.data.map { parseBotRates(it[Keys.BOT_RATES] ?: "[]") }
-    val homeSortFlow: Flow<HomeSort> = context.dataStore.data.map {
-        runCatching { HomeSort.valueOf(it[Keys.HOME_SORT] ?: "DEFAULT") }.getOrDefault(HomeSort.DEFAULT)
-    }
     val languageFlow: Flow<String> = context.dataStore.data.map { it[Keys.LANGUAGE] ?: "en" }
     val onboardingDoneFlow: Flow<Boolean> = context.dataStore.data.map { it[Keys.ONBOARDING_DONE] ?: false }
     val highContrastFlow: Flow<Boolean> = context.dataStore.data.map { it[Keys.HIGH_CONTRAST] ?: false }
@@ -113,7 +109,6 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setPinnedPair(from: String, to: String) = context.dataStore.edit {
         it[Keys.PINNED_FROM] = from; it[Keys.PINNED_TO] = to
     }
-    suspend fun setHomeSort(sort: HomeSort) = context.dataStore.edit { it[Keys.HOME_SORT] = sort.name }
     suspend fun setLanguage(code: String) = context.dataStore.edit { it[Keys.LANGUAGE] = code }
     suspend fun setOnboardingDone(done: Boolean) = context.dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
     suspend fun setHighContrast(enabled: Boolean) = context.dataStore.edit { it[Keys.HIGH_CONTRAST] = enabled }
@@ -226,7 +221,6 @@ class UserPreferencesRepository(private val context: Context) {
         obj.put("theme_mode", snapshot[Keys.THEME_MODE] ?: "SYSTEM")
         obj.put("dynamic_color", snapshot[Keys.DYNAMIC_COLOR] ?: true)
         obj.put("compact_mode", snapshot[Keys.COMPACT] ?: false)
-        obj.put("home_sort", snapshot[Keys.HOME_SORT] ?: "DEFAULT")
         obj.put("app_language", snapshot[Keys.LANGUAGE] ?: "en")
         obj.put("high_contrast", snapshot[Keys.HIGH_CONTRAST] ?: false)
         obj.put("accent_theme", snapshot[Keys.ACCENT_THEME] ?: "GOLD")
@@ -253,7 +247,6 @@ class UserPreferencesRepository(private val context: Context) {
             if (obj.has("theme_mode")) p[Keys.THEME_MODE] = obj.getString("theme_mode")
             if (obj.has("dynamic_color")) p[Keys.DYNAMIC_COLOR] = obj.getBoolean("dynamic_color")
             if (obj.has("compact_mode")) p[Keys.COMPACT] = obj.getBoolean("compact_mode")
-            if (obj.has("home_sort")) p[Keys.HOME_SORT] = obj.getString("home_sort")
             if (obj.has("app_language")) p[Keys.LANGUAGE] = obj.getString("app_language")
             if (obj.has("high_contrast")) p[Keys.HIGH_CONTRAST] = obj.getBoolean("high_contrast")
             if (obj.has("accent_theme")) p[Keys.ACCENT_THEME] = obj.getString("accent_theme")

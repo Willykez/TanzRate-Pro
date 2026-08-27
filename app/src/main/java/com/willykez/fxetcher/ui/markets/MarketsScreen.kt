@@ -75,6 +75,7 @@ fun MarketsScreen(vm: FxViewModel) {
     val history by vm.rateHistory.collectAsState()
     val watchlist by vm.watchlist.collectAsState()
     val alerts by vm.alerts.collectAsState()
+    val settings by vm.settings.collectAsState()
 
     var quickConvertCode by remember { mutableStateOf<String?>(null) }
     var showAddAlert by remember { mutableStateOf(false) }
@@ -87,7 +88,7 @@ fun MarketsScreen(vm: FxViewModel) {
         item {
             WatchlistCard(
                 watchlist = watchlist, rates = rates, prevRates = prevRates, history = history,
-                fmt = vm.fmtTzs::format,
+                fmt = vm.fmtTzs::format, compact = settings.compactMode,
                 onRowClick = { quickConvertCode = it },
                 onFavorite = { vm.toggleWatchlist(it) }
             )
@@ -159,6 +160,7 @@ private fun WatchlistCard(
     prevRates: Map<String, Double>,
     history: Map<String, List<com.willykez.fxetcher.data.RatePoint>>,
     fmt: (Double) -> String,
+    compact: Boolean,
     onRowClick: (String) -> Unit,
     onFavorite: (String) -> Unit
 ) {
@@ -178,7 +180,7 @@ private fun WatchlistCard(
         } else {
             HorizontalDivider()
             Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
                 watchlist.forEachIndexed { i, code ->
                     val r = rates[code]
                     val ov = prevRates[code]
@@ -189,6 +191,7 @@ private fun WatchlistCard(
                         valueText = r?.let { "${fmt(it)} TZS" } ?: "—", changePct = pct,
                         accent = accentFor(i), isFavorite = true,
                         sparkline = history[code]?.map { it.value } ?: emptyList(),
+                        compact = compact,
                         onClick = { onRowClick(code) }, onFavoriteClick = { onFavorite(code) }
                     )
                 }

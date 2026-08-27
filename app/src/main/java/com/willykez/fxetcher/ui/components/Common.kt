@@ -128,6 +128,7 @@ fun RateRow(
     accent: Color,
     isFavorite: Boolean = false,
     sparkline: List<Double> = emptyList(),
+    compact: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
     onFavoriteClick: (() -> Unit)? = null
@@ -149,7 +150,7 @@ fun RateRow(
             .background(flashColor)
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = if (compact) 6.dp else 12.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = "$code, $name, $valueText" +
                     (changePct?.let { if (it != 0.0) ", ${if (it >= 0) "up" else "down"} ${"%.2f".format(kotlin.math.abs(it))} percent" else "" } ?: "")
@@ -168,9 +169,11 @@ fun RateRow(
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(code, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            Text(name, style = MaterialTheme.typography.bodySmall, color = mutedTextColor())
+            if (!compact) {
+                Text(name, style = MaterialTheme.typography.bodySmall, color = mutedTextColor())
+            }
         }
-        if (sparkline.size >= 2) {
+        if (!compact && sparkline.size >= 2) {
             Sparkline(
                 points = sparkline,
                 color = if ((changePct ?: 0.0) >= 0) Color(0xFF3DD68C) else Color(0xFFFF6B6B),
